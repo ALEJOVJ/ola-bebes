@@ -1,25 +1,24 @@
 from sqlmodel import Session, SQLModel, create_engine
 from typing import Annotated
 from fastapi import FastAPI, Depends
+from contextlib import asynccontextmanager
 
-# 1. Cambia la URL para apuntar a tu servidor PostgreSQL
-# Estructura: postgresql://usuario:contraseña@servidor:puerto/nombre_bd
-# REEMPLAZA 'tu_contraseña' por la clave que le asignaste al usuario postgres
-url_bd = "postgresql://postgres:tu_contraseña@localhost:5432/ASIS"
+# 1. URL de conexión limpia (Sin ñ, sin caracteres raros). 
+# Si NO tienes contraseña, se deja vacío entre los dos puntos (:)
+url_bd = "postgresql://postgres:@localhost:5432/asis"
 
-# motor de base de datos (PostgreSQL no necesita los argumentos de SQLite)
-motor_bd = create_engine(url_bd)
+# 2. Motor de base de datos
+motor_bd = create_engine(url_bd, echo=False)
 
-# Definir el metodo para crear las tablas
-def crear_tablas(app: FastAPI):
+# 3. Función lifespan para crear las tablas al iniciar
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     SQLModel.metadata.create_all(motor_bd)
-    yield # no hay nada para retornar o ejecutar
+    yield  # Aquí la aplicación queda corriendo
 
-# Definir el metodo para la sesión
+# 4. Función para obtener la sesión (Inyección de dependencias)
 def obtener_sesion():
     with Session(motor_bd) as mi_sesion:
-        yield mi_sesion # retorna la sesion
-        
-# Denominado inyección de dependencias
-# registrar la sesion como dependencia, utilizada en nuestros endpoints
+        yield mi_sesion
+
 Sesion_dependencia = Annotated[Session, Depends(obtener_sesion)]

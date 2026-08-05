@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, status
-from modulos.roles import *
+from Modelos.roles import *
 from conexion_bd import Sesion_dependencia
 from sqlmodel import select
 
